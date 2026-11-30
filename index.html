@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ERP Delivery Review</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<style>
+:root{--bg:#f2f4f6;--surface:#fff;--ink:#17232e;--muted:#5d6b78;--line:#d8dee4;--accent:#1d5c78;
+--g:#23785a;--gb:#e1f1ea;--a:#a86d00;--ab:#fbf0d6;--r:#b3322f;--rb:#f8e1e0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12191f;--surface:#1a242c;--ink:#e6ecf1;--muted:#97a6b3;--line:#2c3a45;--accent:#6bb7d6;--g:#5cc79b;--gb:#16322a;--a:#e8b04a;--ab:#352a10;--r:#ef7a76;--rb:#3a1b1a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12191f;--surface:#1a242c;--ink:#e6ecf1;--muted:#97a6b3;--line:#2c3a45;--accent:#6bb7d6;--g:#5cc79b;--gb:#16322a;--a:#e8b04a;--ab:#352a10;--r:#ef7a76;--rb:#3a1b1a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+h1{font:600 26px/1.15 "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;margin:0}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+button{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,tr[tabindex]:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h2{font:600 17px/1.2 "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;margin:28px 0 10px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr.proj{cursor:pointer}
+tbody tr.proj:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+tr.sel td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.pn{font-weight:600}.mut{color:var(--muted);font-size:13px}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:3px 9px;border-radius:5px;font-size:13px;font-weight:500;white-space:nowrap}
+.chip i{font-style:normal;font-size:11px}
+.G{background:var(--gb);color:var(--g)}.A{background:var(--ab);color:var(--a)}.R{background:var(--rb);color:var(--r)}
+.agenda{margin:0;padding:0;list-style:none}
+.agenda li{display:flex;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);align-items:baseline}
+.agenda li:last-child{border:0}
+.agenda .tag{flex:none;width:92px}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}.agenda li{flex-direction:column;gap:4px}}
+.tl{position:relative;height:150px;margin:8px 18px 12px}
+.tl .axis{position:absolute;left:0;right:0;top:74px;height:2px;background:var(--line)}
+.today{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--accent)}
+.today b{position:absolute;top:-2px;left:5px;font-size:11px;color:var(--accent);font-weight:600}
+.ms{position:absolute;width:14px;height:14px;top:68px;margin-left:-7px;transform:rotate(45deg);border:2px solid var(--muted);background:var(--surface)}
+.ms.done{background:var(--muted)}
+.ms.G{border-color:var(--g);background:var(--surface)}.ms.A{border-color:var(--a);background:var(--ab)}.ms.R{border-color:var(--r);background:var(--rb)}
+.ms.done{background:var(--muted);border-color:var(--muted)}
+.base{position:absolute;top:62px;width:2px;height:26px;background:var(--muted);opacity:.5}
+.slip{position:absolute;top:74px;height:2px;background:var(--r);opacity:.7}
+.lbl{position:absolute;width:96px;margin-left:-48px;text-align:center;font-size:11.5px;line-height:1.25;color:var(--muted)}
+.lbl.up{bottom:92px}.lbl.dn{top:92px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);padding:0 18px 12px}
+.bar{height:8px;background:var(--line);border-radius:4px;position:relative;margin-top:5px}
+.bar span{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.res{padding:10px 14px;border-bottom:1px solid var(--line)}.res:last-child{border:0}
+.res .row{display:flex;justify-content:space-between;gap:8px}
+dialog{width:min(720px,94vw);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+textarea{width:100%;height:50vh;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px}
+.err{color:var(--r);font-size:13px;min-height:20px}
+.method{font-size:13px;color:var(--muted);padding:12px 16px}
+.phases{display:flex;gap:2px;padding:14px 18px 0;overflow-x:auto}
+.ph{flex:1 0 auto;min-width:88px;font-size:12px;line-height:1.25;padding:6px 8px;background:var(--bg);color:var(--muted);border-top:3px solid var(--line)}
+.ph.done{border-top-color:var(--muted);color:var(--ink)}
+.ph.cur{border-top-color:var(--accent);color:var(--ink);font-weight:600;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.pmc{margin:3px 18px 4px;padding:4px 8px;font-size:12px;color:var(--muted);border-top:3px solid var(--accent)}
+.heat th.hc,.heat td.hc{text-align:center;padding:8px 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.heat td.hc.G{background:transparent;color:var(--muted)}
+:root{--hero:#143240}
+header{background:var(--hero);color:#eaf2f6;padding:22px 24px 20px;border-radius:10px 10px 0 0;margin-bottom:0}
+header .sub{color:#9fbccb}
+header h1{font-size:30px}
+header button{background:transparent;color:#eaf2f6;border-color:#4a7488}
+header button:hover{background:#1e4558}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);background:var(--hero);border-radius:0 0 10px 10px;margin-bottom:26px;border-top:1px solid #2b5063}
+.kpi{padding:16px 24px 18px;border-right:1px solid #2b5063}.kpi:last-child{border:0}
+.kpi b{display:block;font:600 42px/1 "IBM Plex Sans Condensed",sans-serif;color:#eaf2f6;font-variant-numeric:tabular-nums}
+.kpi b.hot{color:#ff9b94}.kpi b.warm{color:#f3c76a}.kpi b.ok{color:#7fdcb4}
+.kpi span{display:block;font-size:13px;color:#c5d8e2;margin-top:6px}.kpi small{display:block;font-size:12px;color:#8fb0c0}
+@media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}.kpi{border-bottom:1px solid #2b5063}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:8px;padding:14px 16px;cursor:pointer}
+.card.s-G{border-left-color:var(--g)}.card.s-A{border-left-color:var(--a)}.card.s-R{border-left-color:var(--r)}
+.card:hover{box-shadow:0 0 0 1px var(--accent)}.card.sel{box-shadow:0 0 0 2px var(--accent)}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ct{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.cp{display:flex;gap:2px;margin:14px 0 6px;align-items:center}.cp i{flex:1;height:5px;background:var(--line);border-radius:1px}.cp i.d{background:var(--muted)}.cp i.c{background:var(--accent);height:10px}
+.cphase{font-size:12.5px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tile{border-radius:6px;padding:9px 10px}
+.tile b{display:block;font:600 26px/1.1 "IBM Plex Sans Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.tile span{display:block;font-size:12px;line-height:1.3;margin-top:3px}
+.ado{font:500 12px "IBM Plex Sans Condensed",sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>ERP delivery review</h1>
+    <div class="sub" id="wk"></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button id="imp">Import decisions</button><button id="edit">Edit data</button>
+    <button id="reset">Reset sample</button>
+  </div>
+</header>
+
+<div class="kpis" id="kpis"></div>
+<h2 style="margin-top:0">Projects</h2>
+<div class="cards" id="port"></div>
+
+<h2>To discuss this week</h2>
+<div class="panel"><ul class="agenda" id="agenda"></ul></div>
+
+<div id="detail"></div>
+
+<h2>How status is calculated</h2>
+<div class="panel method" id="method"></div>
+</div>
+
+<dialog id="dlg">
+  <h2 style="margin-top:0">Project data (JSON)</h2>
+  <p class="mut" style="margin-top:0">Replace the projects with your own, then apply. Dates are YYYY-MM-DD. Each resource role has “need” and “have” lists of 8 weekly FTE values, starting with the current week. Phase must be one of the nine phase names. A decision’s “blocks” field takes a milestone id from the same project. Data stays in this browser only.</p>
+  <textarea id="ta" spellcheck="false" aria-label="Project data JSON"></textarea>
+  <div class="err" id="err" role="alert"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button id="cancel">Cancel</button><button id="apply">Apply data</button></div>
+</dialog>
+
+<dialog id="dlg2">
+  <h2 style="margin-top:0">Import decisions from Azure DevOps</h2>
+  <p class="mut" style="margin-top:0">In Azure DevOps, open your decisions query, choose Export to CSV, then load the file or paste it below. Columns used: ID, Title, State, Assigned To, Created Date, Due Date (or Target Date), Priority, Tags. Closed, Resolved and Removed items are skipped. Tag an item <code>blocks:m3</code> (a milestone id or exact name) to link it to a milestone. Importing replaces that project’s decisions.</p>
+  <p><label class="mut">Project <select id="isel"></select></label> <input type="file" id="ifile" accept=".csv,text/csv" aria-label="CSV file"></p>
+  <textarea id="ita" style="height:30vh" placeholder="Or paste CSV here" aria-label="Azure DevOps CSV"></textarea>
+  <div class="err" id="ierr" role="alert"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button id="icancel">Cancel</button><button id="iapply">Import decisions</button></div>
+</dialog>
+<script>
+const DAY=864e5, iso=t=>new Date(t).toISOString().slice(0,10);
+const T0=Date.parse(iso(Date.now()));
+const dd=n=>iso(T0+n*DAY);
+const MON=T0-((new Date(T0).getUTCDay()+6)%7)*DAY, WEEKS=Array.from({length:8},(_,i)=>MON+i*7*DAY);
+const wl=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
+const PHASES=["Business Analysis","System Design","Environment Setup","Project Initiation","Application Build","Integrations","End User Training","User Acceptance Testing","Go Live"];
+const parse=s=>Date.parse(s);
+const diff=(a,b)=>Math.round((parse(a)-parse(b))/DAY);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const T={
+  slipAmber:7, slipRed:21,          // days of forecast slip on any open milestone
+  decWindow:30,                      // blocking decision matters if milestone due within N days
+  decRedOverdue:3,                   // overdue decisions that turn the lens red
+  resAmber:0.9, resRed:0.75,         // supply ÷ demand on any role in any week
+  nearWeeks:4                        // weeks that count as “near term”
+};
+
+const R=(role,need,have)=>({role,need,have});
+function sample(){const a=base();let n=4120;a.forEach(p=>p.decisions.forEach(d=>d.ado=n++));return a}
+function base(){return[
+{id:"nw",name:"Northwind Group",erp:"S/4HANA Finance",phase:"Application Build",pm:"A. Demir",goLive:{base:dd(110),fc:dd(125)},
+ milestones:[
+  {id:"m1",name:"Blueprint sign-off",base:dd(-60),fc:dd(-55),done:true},
+  {id:"m2",name:"Fit-gap closed",base:dd(-30),fc:dd(-20),done:true},
+  {id:"m3",name:"Data migration mock 1",base:dd(-7),fc:dd(5)},
+  {id:"m4",name:"Integration build",base:dd(25),fc:dd(40)},
+  {id:"m5",name:"UAT start",base:dd(60),fc:dd(80)}],
+ decisions:[
+  {id:"d1",title:"Intercompany eliminations approach",owner:"CFO",raised:dd(-25),due:dd(-5),impact:"H",blocks:"m4"},
+  {id:"d2",title:"Chart of accounts: Asia harmonisation",owner:"Group controller",raised:dd(-18),due:dd(-2),impact:"H",blocks:"m3"},
+  {id:"d3",title:"Legacy GL archive strategy",owner:"IT director",raised:dd(-6),due:dd(10),impact:"M"}],
+ resources:[R("ABAP developer",[4,4,5,5,5,4,3,3],[3,3,3,3,3,3,3,3]),R("FICO consultant",[3,3,3,3,3,3,3,3],[3,3,3,3,3,3,3,3]),R("Data migration lead",[1,1,1,1,0,0,0,0],[1,1,1,1,1,1,1,1]),R("Basis engineer",[1,1,1,1,1,1,1,1],[0.5,0.5,1,1,1,1,1,1]),R("Test lead",[0,0,0,0,2,2,3,3],[0,0,0,0,1,1,1,1])]},
+{id:"at",name:"Atlas Manufacturing",erp:"Dynamics 365 SCM",phase:"User Acceptance Testing",pm:"R. Kaya",goLive:{base:dd(45),fc:dd(48)},
+ milestones:[
+  {id:"m1",name:"Build complete",base:dd(-35),fc:dd(-33),done:true},
+  {id:"m2",name:"SIT exit",base:dd(-10),fc:dd(-8),done:true},
+  {id:"m3",name:"UAT cycle 1",base:dd(5),fc:dd(9)},
+  {id:"m4",name:"Cutover rehearsal",base:dd(30),fc:dd(34)}],
+ decisions:[
+  {id:"d1",title:"Warehouse scanner hardware vendor",owner:"Ops head",raised:dd(-9),due:dd(6),impact:"M",blocks:"m4"},
+  {id:"d2",title:"Hypercare staffing model",owner:"PMO",raised:dd(-3),due:dd(14),impact:"L"}],
+ resources:[R("SCM consultant",[3,3,3,3,2,2,2,2],[3,3,3,3,2,2,2,2]),R("Test analyst",[4,4,5,5,4,3,2,2],[3.5,4,4.5,4.5,4,3,2,2]),R("Integration engineer",[2,2,2,1,1,1,0,0],[2,2,2,2,1,1,1,1])]},
+{id:"he",name:"Helio Retail",erp:"NetSuite",phase:"System Design",pm:"S. Arslan",goLive:{base:dd(200),fc:dd(200)},
+ milestones:[
+  {id:"m1",name:"Discovery complete",base:dd(-20),fc:dd(-18),done:true},
+  {id:"m2",name:"Process design sign-off",base:dd(12),fc:dd(16)},
+  {id:"m3",name:"Config sprint 1",base:dd(50),fc:dd(54)},
+  {id:"m4",name:"POS integration design",base:dd(75),fc:dd(75)}],
+ decisions:[
+  {id:"d1",title:"Single vs multi-subsidiary setup",owner:"CFO",raised:dd(-30),due:dd(-12),impact:"H",blocks:"m2"},
+  {id:"d2",title:"Loyalty platform ownership",owner:"CMO",raised:dd(-22),due:dd(-8),impact:"M"},
+  {id:"d3",title:"Tax engine selection",owner:"Tax lead",raised:dd(-15),due:dd(-3),impact:"H",blocks:"m3"},
+  {id:"d4",title:"Store rollout wave plan",owner:"Retail ops",raised:dd(-5),due:dd(20),impact:"M"}],
+ resources:[R("Solution architect",[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1]),R("Functional consultant",[3,3,3,4,4,4,4,4],[2,2,3,3,3,3,3,3]),R("Retail SME (client)",[2,2,2,2,2,2,2,2],[1,1,1,2,2,2,2,2])]}
+]}
+
+let DATA, SEL=null;
+function load(){try{const s=localStorage.getItem("pmdash.v3");if(s)return JSON.parse(s)}catch(e){}return sample()}
+function save(){try{localStorage.setItem("pmdash.v3",JSON.stringify(DATA))}catch(e){}}
+
+const rank={G:0,A:1,R:2}, worst=(...x)=>x.reduce((a,b)=>rank[b]>rank[a]?b:a,"G");
+const word={G:"On track",A:"Watch",R:"Act"}, sym={G:"●",A:"▲",R:"◆"};
+const chip=(r,t)=>`<span class="chip ${r}"><i aria-hidden="true">${sym[r]}</i>${esc(t)}</span>`;
+
+function calc(p){
+  const ms=p.milestones.map(m=>({...m,slip:diff(m.fc,m.base),overdue:!m.done&&parse(m.fc)<T0}));
+  const open=ms.filter(m=>!m.done);
+  const maxSlip=Math.max(0,...open.map(m=>m.slip));
+  const overdueM=open.filter(m=>m.overdue).length;
+  const glSlip=diff(p.goLive.fc,p.goLive.base);
+  let sched=(overdueM||maxSlip>T.slipRed||glSlip>T.slipRed)?"R":(maxSlip>T.slipAmber||glSlip>T.slipAmber)?"A":"G";
+  const dec=p.decisions.filter(d=>!d.closed).map(d=>{
+    const m=ms.find(x=>x.id===d.blocks);
+    return {...d,age:diff(iso(T0),d.raised),late:Math.max(0,diff(iso(T0),d.due)),blockM:m&&!m.done?m:null}});
+  const overdueD=dec.filter(d=>d.late>0);
+  const critical=overdueD.filter(d=>d.blockM&&diff(d.blockM.fc,iso(T0))<=T.decWindow);
+  const decR=(critical.length||overdueD.length>=T.decRedOverdue)?"R":overdueD.length?"A":"G";
+  const rs=p.resources.map(r=>{const n=WEEKS.map((_,i)=>(r.need||[])[i]??0),h=WEEKS.map((_,i)=>(r.have||[])[i]??0);
+    const ratio=n.map((x,i)=>x?h[i]/x:1),gaps=n.map((x,i)=>Math.max(0,x-h[i]));
+    return {role:r.role,n,h,ratio,gaps,firstBad:ratio.findIndex(x=>x<T.resAmber),minNear:Math.min(...ratio.slice(0,T.nearWeeks)),minAll:Math.min(...ratio)}});
+  const gapNow=rs.reduce((a,r)=>a+r.gaps[0],0);
+  const nearMin=Math.min(1,...rs.map(r=>r.minNear)), allMin=Math.min(1,...rs.map(r=>r.minAll));
+  const resR=nearMin<T.resRed?"R":(nearMin<T.resAmber||allMin<T.resRed)?"A":"G";
+  return {ms,open,maxSlip,overdueM,glSlip,sched,dec,overdueD,critical,decR,rs,gapNow,resR,overall:worst(sched,decR,resR)};
+}
+
+function render(){
+  document.getElementById("wk").textContent="Week of "+new Date(T0).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · "+DATA.length+" projects";
+  const C=DATA.map(p=>({p,c:calc(p)}));
+  // portfolio
+  document.getElementById("port").innerHTML=cards(C);
+  document.getElementById("kpis").innerHTML=kpis(C);
+  // agenda
+  const items=[];
+  C.forEach(({p,c})=>{
+    c.critical.forEach(d=>items.push({s:3,r:"R",t:"Decision",txt:`${p.name}: “${d.title}” is ${d.late}d overdue and holds up ${d.blockM.name} (forecast ${d.blockM.fc}). Owner: ${d.owner}.`}));
+    c.overdueD.filter(d=>!c.critical.includes(d)).forEach(d=>items.push({s:1,r:"A",t:"Decision",txt:`${p.name}: “${d.title}” is ${d.late}d past due. Owner: ${d.owner}.`}));
+    c.open.filter(m=>m.overdue||m.slip>T.slipRed).forEach(m=>items.push({s:3,r:"R",t:"Milestone",txt:`${p.name}: ${m.name} forecast is ${m.slip}d behind baseline.`}));
+    c.open.filter(m=>!m.overdue&&m.slip>T.slipAmber&&m.slip<=T.slipRed).forEach(m=>items.push({s:1,r:"A",t:"Milestone",txt:`${p.name}: ${m.name} has slipped ${m.slip}d.`}));
+    c.rs.filter(r=>r.firstBad>=0).forEach(r=>{const i=r.firstBad,hot=i<T.nearWeeks&&r.ratio[i]<T.resRed;items.push({s:hot?2:1,r:hot?"R":"A",t:"Resource",txt:`${p.name}: ${r.role} ${i===0?"is short now":"falls short from week "+(i+1)+" ("+wl(WEEKS[i])+")"}, ${r.h[i]} of ${r.n[i]} FTE.`})});
+  });
+  items.sort((a,b)=>b.s-a.s);
+  document.getElementById("agenda").innerHTML=items.length?items.map(i=>`<li><span class="tag">${chip(i.r,i.t)}</span><span>${esc(i.txt)}</span></li>`).join(""):`<li>Nothing flagged. Every lens is on track.</li>`;
+  // detail
+  const sel=C.find(x=>x.p.id===SEL);
+  document.getElementById("detail").innerHTML=sel?detail(sel.p,sel.c):`<h2>Project detail</h2><div class="panel method">Select a project above to see its milestone timeline, open decisions and resource gaps.</div>`;
+  document.getElementById("method").innerHTML=`<b>Schedule</b> turns red on any overdue open milestone or forecast slip over ${T.slipRed} days, amber over ${T.slipAmber}. Slip is forecast date minus baseline date.<br>
+  <b>Decisions</b> turn red when an overdue decision blocks a milestone forecast within ${T.decWindow} days, or ${T.decRedOverdue}+ decisions are overdue. Amber for any overdue decision.<br>
+  <b>Resources</b> compare supply to demand per role for each of the next 8 weeks, so a surplus in one role or week never hides a shortage in another. Red when any role is below ${T.resRed*100}% cover within ${T.nearWeeks} weeks. Amber when below ${T.resAmber*100}% within ${T.nearWeeks} weeks, or below ${T.resRed*100}% later in the horizon.<br>
+  <b>Overall</b> is the worst of the three. Thresholds live in the <code>T</code> object at the top of the script.`;
+}
+
+function cards(C){return C.map(({p,c})=>{const pi=PHASES.indexOf(p.phase),fb=c.rs.map(r=>r.firstBad).filter(x=>x>=0),fw=fb.length?Math.min(...fb):-1;
+  const t=(r,n,l)=>`<div class='tile ${r}'><b>${n}</b><span>${l}</span></div>`;
+  return `<div class='card proj s-${c.overall} ${SEL===p.id?'sel':''}' data-id="${esc(p.id)}" tabindex='0'><div class='ct'><div><div class='pn'>${esc(p.name)}</div><div class='mut'>${esc(p.erp)} · ${esc(p.pm)}</div></div>${chip(c.overall,word[c.overall])}</div><div class='cp' aria-hidden='true'>${PHASES.map((x,i)=>`<i class='${i<pi?'d':i===pi?'c':''}'></i>`).join('')}</div><div class='cphase'>${esc(p.phase)} · go-live ${p.goLive.fc}${c.glSlip>0?' (+'+c.glSlip+'d)':''}</div><div class='tiles'>${t(c.sched,c.overdueM||(c.maxSlip?'+'+c.maxSlip+'d':'0d'),c.overdueM?'milestones overdue':'worst slip')}${t(c.decR,c.overdueD.length,'overdue of '+c.dec.length+' decisions')}${t(c.resR,fw===0?'−'+ +c.gapNow.toFixed(1):fw>0?'Wk '+(fw+1):'OK',fw===0?'FTE short now':fw>0?'first resource gap':'8-week cover')}</div></div>`}).join('')}
+function kpis(C){
+  const red=C.filter(x=>x.c.overall==='R').length, od=C.reduce((a,x)=>a+x.c.overdueD.length,0), bl=C.reduce((a,x)=>a+x.c.critical.length,0);
+  const fte=C.reduce((a,x)=>a+x.c.rs.reduce((s,r)=>s+Math.max(...r.gaps.slice(0,T.nearWeeks)),0),0);
+  const ms=C.flatMap(x=>x.c.open).filter(m=>diff(m.fc,iso(T0))<=14), sl=ms.filter(m=>m.slip>T.slipAmber).length;
+  const k=(n,cl,l,s)=>`<div class='kpi'><b class='${cl}'>${n}</b><span>${l}</span><small>${s}</small></div>`;
+  return k(red,red?'hot':'ok','projects need action','of '+C.length+' in the portfolio')+k(od,bl?'hot':od?'warm':'ok','decisions overdue',bl+' blocking a near-term milestone')+k(+fte.toFixed(1),fte?'hot':'ok','FTE short, next '+T.nearWeeks+' weeks','peak gap per role, summed')+k(ms.length,'','milestones due in 14 days',sl+' already slipping');
+}
+function detail(p,c){
+  const all=[...c.ms.flatMap(m=>[m.base,m.fc]),p.goLive.base,p.goLive.fc,iso(T0)].map(parse);
+  const lo=Math.min(...all)-5*DAY, hi=Math.max(...all)+10*DAY, pos=t=>((parse(t)-lo)/(hi-lo)*100).toFixed(2);
+  const pts=[...c.ms.map(m=>({...m,gl:false})),{id:"gl",name:"Go-live",base:p.goLive.base,fc:p.goLive.fc,slip:c.glSlip,done:false,overdue:false,gl:true}];
+  let tl=`<div class="today" style="left:${pos(iso(T0))}%"><b>Today</b></div><div class="axis"></div>`;
+  pts.forEach((m,i)=>{
+    const rg=m.done?"done":m.overdue||m.slip>T.slipRed?"R":m.slip>T.slipAmber?"A":"G";
+    if(m.slip!==0) tl+=`<div class="slip" style="left:${pos(m.base)}%;width:${Math.abs(pos(m.fc)-pos(m.base))}%"></div><div class="base" style="left:${pos(m.base)}%" title="Baseline ${m.base}"></div>`;
+    tl+=`<div class="ms ${rg}" style="left:${pos(m.fc)}%" title="${esc(m.name)}: forecast ${m.fc}, baseline ${m.base}"></div>`;
+    tl+=`<div class="lbl ${i%2?"dn":"up"}" style="left:${pos(m.fc)}%"><b style="color:var(--ink)">${esc(m.name)}</b><br>${m.fc.slice(5)}${m.slip>0?" · +"+m.slip+"d":""}</div>`});
+  const decs=c.dec.length?`<table><thead><tr><th>Decision</th><th>Owner</th><th>Status</th></tr></thead><tbody>`+c.dec.sort((a,b)=>b.late-a.late).map(d=>{
+    const r=d.late&&d.blockM&&diff(d.blockM.fc,iso(T0))<=T.decWindow?"R":d.late?"A":"G";
+    return `<tr><td><span class="ado">#${esc(d.ado||d.id)}</span> ${esc(d.title)}<div class="mut">${d.impact==="H"?"High":d.impact==="M"?"Medium":"Low"} impact · open ${d.age}d${d.blockM?" · blocks "+esc(d.blockM.name):""}</div></td><td>${esc(d.owner)}</td><td>${chip(r,d.late?d.late+"d late":"Due "+d.due.slice(5))}</td></tr>`}).join("")+"</tbody></table>":`<div class="method">No open decisions.</div>`;
+  const cell=(h,n,rt)=>{if(!n)return `<td class="hc">–</td>`;const g=rt<T.resRed?"R":rt<T.resAmber?"A":"G";return `<td class="hc ${g}">${h}/${n}</td>`};
+  const res=`<table class="heat"><thead><tr><th>Role</th>${WEEKS.map(w=>`<th class="hc">${wl(w)}</th>`).join("")}</tr></thead><tbody>`+c.rs.map(r=>`<tr><td>${esc(r.role)}</td>${r.n.map((n,i)=>cell(r.h[i],n,r.ratio[i])).join("")}</tr>`).join("")+`</tbody></table>`;
+  const pi=PHASES.indexOf(p.phase);
+  const strip=`<div class="phases" role="list">${PHASES.map((x,i)=>`<div role="listitem" class="ph ${i<pi?"done":i===pi?"cur":""}">${x}</div>`).join("")}</div><div class="pmc">Project Management and Control runs throughout</div>`;
+  return `<h2>${esc(p.name)}: phase and milestones</h2><div class="panel">${strip}<div class="tl">${tl}</div>
+  <div class="legend"><span>Hollow diamond: forecast</span><span>Grey tick: baseline</span><span>Filled grey: done</span><span>Red line: slip</span></div></div>
+  <h2>Open decisions</h2><div class="panel scroll">${decs}</div><h2>Resource cover, next 8 weeks</h2><div class="panel scroll">${res}</div><div class="mut" style="margin-top:6px">Each cell is FTE available / FTE needed for the week starting on that date. Amber below ${T.resAmber*100}% cover, red below ${T.resRed*100}%.</div>`;
+}
+
+document.getElementById("port").addEventListener("click",e=>{const tr=e.target.closest(".card");if(tr){SEL=SEL===tr.dataset.id?null:tr.dataset.id;render()}});
+document.getElementById("port").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const tr=e.target.closest(".card");if(tr){e.preventDefault();SEL=SEL===tr.dataset.id?null:tr.dataset.id;render();const n=document.querySelector(`.card[data-id="${tr.dataset.id}"]`);n&&n.focus()}}});
+const dlg=document.getElementById("dlg"),ta=document.getElementById("ta"),err=document.getElementById("err");
+document.getElementById("edit").onclick=()=>{ta.value=JSON.stringify(DATA,null,2);err.textContent="";dlg.showModal()};
+document.getElementById("cancel").onclick=()=>dlg.close();
+document.getElementById("apply").onclick=()=>{
+  try{const d=JSON.parse(ta.value);
+    if(!Array.isArray(d)||!d.length)throw new Error("Data must be a non-empty list of projects.");
+    d.forEach((p,i)=>{["id","name","goLive","milestones","decisions","resources"].forEach(k=>{if(!(k in p))throw new Error(`Project ${i+1} is missing “${k}”.`)});
+      if(!p.goLive.base||!p.goLive.fc)throw new Error(`Project ${i+1}: goLive needs base and fc dates.`)});
+    DATA=d;SEL=null;save();dlg.close();render()}catch(e){err.textContent=e.message}};
+document.getElementById("reset").onclick=()=>{DATA=sample();SEL=null;save();render()};
+function csv(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=ch}
+  else if(ch=='"')q=true;else if(ch==","||ch=="\t"){r.push(f);f=""}
+  else if(ch=="\n"||ch=="\r"){if(ch=="\r"&&t[i+1]=="\n")i++;r.push(f);f="";rows.push(r);r=[]}else f+=ch}
+  if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(c=>c.trim()))}
+function importDec(text,p){
+  const rows=csv(text);if(rows.length<2)throw new Error("No data rows found in the CSV.");
+  const hd=rows[0].map(x=>x.toLowerCase().trim()), col=(...n)=>hd.findIndex(x=>n.includes(x));
+  const c={id:col("id","work item id"),title:col("title"),state:col("state"),who:col("assigned to","assignedto"),cr:col("created date","createddate"),due:col("due date","target date","duedate","targetdate"),pr:col("priority"),tags:col("tags")};
+  if(c.title<0)throw new Error("The CSV needs a Title column.");
+  const out=[];
+  rows.slice(1).forEach(r=>{const g=i=>i>=0?(r[i]||"").trim():"";
+    if(/^(done|closed|resolved|removed|completed)$/i.test(g(c.state)))return;
+    const cr=Date.parse(g(c.cr)),raised=isNaN(cr)?iso(T0):iso(cr),du=Date.parse(g(c.due));
+    const due=isNaN(du)?iso(Date.parse(raised)+14*DAY):iso(du); // no due date: assume a 14-day decision SLA
+    const tg=g(c.tags).match(/blocks:\s*([^;]+)/i),key=tg?tg[1].trim().toLowerCase():"";
+    const m=key&&p.milestones.find(x=>x.id.toLowerCase()===key||x.name.toLowerCase()===key),pr=+g(c.pr);
+    out.push({id:"ado"+g(c.id),ado:g(c.id),title:g(c.title),owner:g(c.who).replace(/\s*<.*>/,"")||"Unassigned",raised,due,impact:pr===1?"H":pr===2?"M":"L",blocks:m?m.id:undefined})});
+  return out}
+const dlg2=document.getElementById("dlg2"),ita=document.getElementById("ita"),ierr=document.getElementById("ierr"),isel=document.getElementById("isel");
+document.getElementById("imp").onclick=()=>{isel.innerHTML=DATA.map(p=>`<option value="${esc(p.id)}" ${p.id===SEL?"selected":""}>${esc(p.name)}</option>`).join("");ita.value="";ierr.textContent="";dlg2.showModal()};
+document.getElementById("icancel").onclick=()=>dlg2.close();
+document.getElementById("ifile").onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{ita.value=t})};
+document.getElementById("iapply").onclick=()=>{try{const p=DATA.find(x=>x.id===isel.value);const d=importDec(ita.value,p);p.decisions=d;SEL=p.id;save();dlg2.close();render()}catch(e){ierr.textContent=e.message}};
+DATA=load();render();
+</script>
+</body>
+</html>
